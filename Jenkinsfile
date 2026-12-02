@@ -38,8 +38,9 @@ pipeline {
         stage('3. Analyse SonarQube') {
             steps {
                 echo 'Analyse statique du code avec SonarQube...'
-                withSonarQubeEnv('SonarQube') {
-                    sh 'mvn sonar:sonar -Dsonar.projectKey=eventpro-api -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml'
+                // Utilisation de withCredentials pour injecter le token de maniere fiable
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh 'mvn sonar:sonar -Dsonar.projectKey=eventpro-api -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml -Dsonar.token=$SONAR_TOKEN'
                 }
             }
         }
@@ -47,8 +48,11 @@ pipeline {
         stage('4. Quality Gate') {
             steps {
                 echo 'Attente du resultat du Quality Gate SonarQube...'
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
+                // Le withSonarQubeEnv reste necessaire ici pour que Jenkins puisse recuperer le statut
+                withSonarQubeEnv('SonarQube') {
+                    timeout(time: 5, unit: 'MINUTES') {
+                        waitForQualityGate abortPipeline: true
+                    }
                 }
             }
         }
