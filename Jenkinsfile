@@ -40,8 +40,8 @@ pipeline {
                 echo 'Analyse statique du code avec SonarQube...'
                 // Utilisation de withCredentials pour injecter le token
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    // On passe explicitement l'URL du serveur pour éviter le localhost par défaut
-                    sh 'mvn sonar:sonar -Dsonar.projectKey=eventpro-api -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=http://host.docker.internal:9000'
+                    // GUILKLEMETS DOUBLES ICI pour que $SONAR_TOKEN soit interprété
+                    sh "mvn sonar:sonar -Dsonar.projectKey=eventpro-api -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=http://host.docker.internal:9000"
                 }
             }
         }
