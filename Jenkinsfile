@@ -38,10 +38,12 @@ pipeline {
         stage('3. Analyse SonarQube') {
             steps {
                 echo 'Analyse statique du code avec SonarQube...'
-                // Utilisation de withCredentials pour injecter le token
-                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    // CORRECTION : Guillemets SIMPLES pour que le shell interprete $SONAR_TOKEN
-                    sh 'mvn sonar:sonar -Dsonar.projectKey=eventpro-api -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=http://host.docker.internal:9000'
+                // On englobe la commande dans withSonarQubeEnv pour capturer le taskId
+                withSonarQubeEnv('SonarQube') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        // Guillemets SIMPLES pour que le shell interprete $SONAR_TOKEN
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=eventpro-api -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=http://host.docker.internal:9000'
+                    }
                 }
             }
         }
@@ -49,7 +51,7 @@ pipeline {
         stage('4. Quality Gate') {
             steps {
                 echo 'Attente du resultat du Quality Gate SonarQube...'
-                // withSonarQubeEnv reste necessaire ici pour que Jenkins puisse recuperer le statut
+                // withSonarQubeEnv permet d'attendre le resultat lie a l'analyse precedente
                 withSonarQubeEnv('SonarQube') {
                     timeout(time: 5, unit: 'MINUTES') {
                         waitForQualityGate abortPipeline: true
