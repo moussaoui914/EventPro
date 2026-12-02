@@ -94,4 +94,6 @@ pipeline {
             echo 'Le pipeline a echoue.'
         }
     }
+
+
 }
