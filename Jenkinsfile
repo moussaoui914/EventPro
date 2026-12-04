@@ -35,6 +35,7 @@ pipeline {
             }
         }
 
+
         stage('3. Analyse SonarQube') {
             steps {
                 echo 'Analyse statique du code avec SonarQube...'
